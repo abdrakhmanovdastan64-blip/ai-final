@@ -1,0 +1,425 @@
+{
+  "name": "Daily Tech News Digest to Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {},
+            {}
+          ]
+        },
+        "feedUrl": "https://feeds.bbci.co.uk/news/technology/rss.xml"
+      },
+      "id": "2c7b7d53-f270-4f66-8873-5069f19fbe18",
+      "name": "CNN Tech RSS",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "feedUrl": "https://feeds.bbci.co.uk/news/technology/rss.xml"
+      },
+      "id": "90f15c93-8277-4ecf-b6f9-1b5abc7225b4",
+      "name": "BBC Tech RSS",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "feedUrl": "https://techcrunch.com/feed"
+      },
+      "id": "307f988e-2776-446c-b23f-68dc5f472c44",
+      "name": "TechCrunch RSS",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "feedUrl": "https://www.technologyreview.com/feed/"
+      },
+      "id": "37c9f909-b615-43d7-8757-c33eabc9bede",
+      "name": "Reddit Tech RSS",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "feedUrl": "https://mashable.com/feeds/rss/all"
+      },
+      "id": "e89ed421-6ad9-412b-8266-a4120cbcc87a",
+      "name": "The Verge RSS",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        704
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3ce6565d-37d8-4ec4-a57f-e24bc042274d",
+      "name": "Merge RSS Feeds",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        320,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-title-id",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "set-description-id",
+              "name": "description",
+              "value": "={{ $json.description || $json.contentSnippet || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "c2783d45-c54b-4ca5-a9ad-da001e7da4f4",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "340f76a1-4b74-4d61-8dd3-ddbc4c27e8a8",
+      "name": "Extract Title and Description",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"model\":\"llama-3.3-70b-versatile\",\"max_tokens\":1000,\"messages\":[{\"role\":\"user\",\"content\":\"Напиши краткое резюме этой новости на русском языке (3 предложения):\\n\\nЗаголовок: {{ $json.title }}\\nОписание: {{ $json.description.replace(/[\\n\\r]/g, ' ').replace(/\"/g, '') }}\"}]}",
+        "options": {}
+      },
+      "id": "26833f35-fa3a-4cb5-a4a7-68f0561379f6",
+      "name": "Groq API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        928,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "5583349987",
+        "text": "==📰 Дайджест технологических новостей\n\n{{ $json.choices[0].message.content }}\n\n🔗 Читать подробнее: {{ $('Extract Title and Description').item.json.link }}",
+        "additionalFields": {}
+      },
+      "id": "4d20af3c-1c2b-46e6-a7e7-6be9e6ecfba0",
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1216,
+        512
+      ],
+      "webhookId": "f92585e3-4fae-4bfd-9861-266373c7c454",
+      "credentials": {
+        "telegramApi": {
+          "id": "oaKBTivLC1T5gEdi",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "feedUrl": "https://www.theguardian.com/world/rss"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        176
+      ],
+      "id": "7b4f7a1f-3132-4990-a063-640c3144935a",
+      "name": "RSS Feed Trigger"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "feedUrl": "https://alexeykrol.com/feed/"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        848
+      ],
+      "id": "ce91b5f4-8b47-4c9a-8b4f-f0a467ba879c",
+      "name": "RSS Feed Trigger1"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1i5kie_R4FykSeO0IRG40pdAbLIbOaHgUtuFZk5b4doM/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i5kie_R4FykSeO0IRG40pdAbLIbOaHgUtuFZk5b4doM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        912,
+        256
+      ],
+      "id": "c82bc658-cd3b-43ea-a848-396a30e57a01",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "rQFpRbHsRtg4QLOg",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "5583349987",
+        "text": "=📊 Обновление в таблице!  ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        256
+      ],
+      "id": "3c3b0bce-6a0a-4f5d-ad12-395af6c91e8c",
+      "name": "Send a text message",
+      "webhookId": "3414ed05-9bdf-472e-b0b2-078b96c53a74",
+      "credentials": {
+        "telegramApi": {
+          "id": "oaKBTivLC1T5gEdi",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "CNN Tech RSS": {
+      "main": [
+        [
+          {
+            "node": "Merge RSS Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BBC Tech RSS": {
+      "main": [
+        [
+          {
+            "node": "Merge RSS Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "TechCrunch RSS": {
+      "main": [
+        [
+          {
+            "node": "Merge RSS Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Reddit Tech RSS": {
+      "main": [
+        [
+          {
+            "node": "Merge RSS Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "The Verge RSS": {
+      "main": [
+        [
+          {
+            "node": "Merge RSS Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge RSS Feeds": {
+      "main": [
+        [
+          {
+            "node": "Extract Title and Description",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Title and Description": {
+      "main": [
+        [
+          {
+            "node": "Groq API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq API": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Trigger": {
+      "main": [
+        [
+          {
+            "node": "Merge RSS Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Merge RSS Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3f8f559c-85ff-4a27-b1c9-7b40acb799db",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "df67ff3f64c132db467f102ba8205b91d8dc253c9495065d2728d5045a82ca3c"
+  },
+  "id": "kTrdMFg1NiY2Dihx",
+  "tags": []
+}
